@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Re-Tech Technology | Pro Mobile Repair</title>
+    <style>
+        :root {
+            /* Vibrant Multi-Color Palette */
+            --primary: #6c5ce7;    /* Purple */
+            --secondary: #ff4757;  /* Red */
+            --accent-blue: #00a8ff;/* Blue */
+            --accent-yellow: #f1c40f;/* Yellow */
+            --accent-green: #2ecc71; /* Green */
+            
+            --bg: #f0f2f5; 
+            --card: #ffffff; 
+            --text: #2d3436;
+            --muted: #636e72; 
+            --border: #dfe6e9; 
+            --shadow: 0 12px 24px rgba(0,0,0,0.1);
+            --success: #2ecc71; 
+            --danger: #ff4757;
+            --warning: #f39c12;
+            --tech-color: #e67e22; /* Orange for Technician */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text); 
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* --- POP UP MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            transform: translateY(20px);
+            transition: 0.3s;
+            border-bottom: 8px solid var(--primary);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-icon { font-size: 4rem; margin-bottom: 1rem; display: block; }
+
+        header {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 1rem 5%; 
+            background: #fff; 
+            box-shadow: var(--shadow); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        header h1 {
+            color: var(--primary); 
+            font-size: 1.6rem; 
+            cursor: pointer; 
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .menu button {
+            margin-left: .4rem; 
+            padding: .6rem 1rem; 
+            border: none; 
+            background: var(--bg); 
+            color: var(--text); 
+            cursor: pointer; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            transition: 0.3s; 
+            font-size: 0.85rem;
+        }
+
+        .menu button:nth-child(1):hover { background: var(--primary); color: #fff; }
+        .menu button:nth-child(2):hover { background: var(--secondary); color: #fff; }
+        .menu button:nth-child(3):hover { background: var(--accent-blue); color: #fff; }
+        .menu button:nth-child(4):hover { background: var(--accent-yellow); color: #fff; }
+        .menu button:nth-child(5):hover { background: var(--accent-green); color: #fff; }
+        .menu button:nth-child(n+6):hover { background: #2d3436; color: #fff; }
+
+        #adContainer { 
+            position: relative; 
+            width: 100%; 
+            max-width: 1400px; 
+            margin: 1.5rem auto; 
+            overflow: hidden; 
+            border-radius: 25px; 
+            background: #fff; 
+            aspect-ratio: 21 / 9; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); 
+            border: 5px solid white;
+        }
+
+        #adSlideImage { width: 100%; height: 100%; object-fit: contain; background: #fff; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        #adDots { position: absolute; bottom: 20px; width: 100%; text-align: center; }
+        #adDots span { height: 12px; width: 12px; margin: 0 6px; background: rgba(0,0,0,0.2); border-radius: 50%; display: inline-block; cursor: pointer; transition: 0.3s; }
+        #adDots span.active { background: var(--primary); width: 30px; border-radius: 10px; }
+
+        .workflow-section { 
+            background: white; 
+            padding: 4rem 5%; 
+            border-radius: 30px; 
+            margin: 2.5rem auto; 
+            text-align: center; 
+            box-shadow: var(--shadow); 
+            max-width: 1400px;
+        }
+        
+        .workflow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 3rem; }
+        .step-icon { width: 85px; height: 85px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; font-size: 2.2rem; border: 2px dashed; transition: 0.3s; }
+        .step:hover .step-icon { transform: rotate(10deg) scale(1.1); border-style: solid; }
+
+        section { padding: 3rem 5%; display: none; max-width: 1500px; margin: auto; animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from{opacity:0; transform: translateY(20px);} to{opacity:1; transform: translateY(0);} }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        
+        .card { 
+            background: var(--card); 
+            padding: 2.5rem; 
+            border-radius: 25px; 
+            box-shadow: var(--shadow); 
+            cursor: pointer; 
+            text-align: center; 
+            transition: 0.4s; 
+            border: 2px solid transparent; 
+        }
+        .card:hover { border-color: var(--primary); transform: translateY(-10px); }
+        .card img { width: 100%; height: 180px; object-fit: contain; margin-bottom: 1.5rem; background: #fff; }
+
+        .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        
+        .service-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); transition: 0.3s; }
+        .service-card img { width: 100%; height: 250px; object-fit: contain; background: #fdfdfd; padding: 10px; }
+        .service-info { padding: 1.5rem; text-align: center; border-top: 1px solid #eee; }
+
+        .form-card { background: #fff; padding: 3rem; border-radius: 30px; box-shadow: var(--shadow); max-width: 650px; margin: auto; border-bottom: 8px solid var(--primary); }
+        input, select, textarea { width: 100%; padding: 1.1rem; margin-top: 12px; border: 2px solid var(--border); border-radius: 15px; outline: none; transition: 0.3s; background: #f9f9f9; }
+        input:focus { border-color: var(--primary); background: #fff; }
+
+        button.primary { background: linear-gradient(45deg, var(--primary), #a29bfe); color: #fff; border: none; padding: 1.2rem; border-radius: 15px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 1.5rem; font-size: 1rem; transition: 0.3s; }
+        button.primary:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3); }
+
+        .admin-box { background: #fff; padding: 2rem; border-radius: 20px; border: none; box-shadow: var(--shadow); margin-bottom: 2rem; border-left: 6px solid var(--accent-blue); }
+
+        footer { text-align: center; padding: 5rem; color: white; background: #2d3436; margin-top: 5rem; font-weight: 500; letter-spacing: 1px; }
+
+        .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .btn-remove-cart { background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+
+        .ad-preview-mini { width: 80px; height: 40px; object-fit: contain; border-radius: 5px; margin-right: 10px; background: #eee; }
+        .ad-manager-item { display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #f0f0f0; padding-bottom: 5px; }
+
+        .login-extras { display: flex; justify-content: space-between; margin-top: 15px; font-size: 0.9rem; }
+        .login-extras a { color: var(--primary); cursor: pointer; text-decoration: underline; }
+
+        .badge-unlimited { background: var(--accent-green); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; vertical-align: middle; margin-left: 10px; }
+        
+        /* Admin Table Styles */
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .admin-table th, .admin-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .admin-table th { background: #f8f9fa; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; color: white; font-weight: bold; }
+        
+        .customer-card { border: 1px solid #eee; padding: 10px; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
+        .customer-card h5 { color: var(--primary); margin-bottom: 5px; }
+        .order-pill { display: inline-block; background: #eee; padding: 2px 8px; border-radius: 10px; font-size: 10px; margin: 2px; }
+
+        .account-details { text-align: left; margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 15px; }
+        .account-details p { margin-bottom: 8px; font-size: 0.95rem; }
+        .account-details b { color: var(--primary); }
+
+        .search-container { position: relative; margin-bottom: 20px; }
+        .search-input { padding-left: 45px !important; border: 2px solid var(--accent-blue) !important; }
+        .search-icon { position: absolute; left: 15px; top: 25px; font-size: 1.2rem; color: var(--accent-blue); }
+
+        .chat-container { margin-top: 20px; border-top: 2px solid #eee; padding-top: 20px; max-height: 300px; overflow-y: auto; }
+        .chat-bubble { padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 80% ; font-size: 0.9rem; position: relative;}
+        .bubble-admin { background: #e1ffc7; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .bubble-user { background: #f1f0f0; margin-left: auto; border-bottom-right-radius: 2px; text-align: right; }
+        .auto-greet { background: var(--primary); color: white; text-align: center; margin: 10px auto; border-radius: 20px; font-style: italic; }
+
+        .notif-badge { background: var(--secondary); color: white; padding: 2px 8px; border-radius: 50px; font-size: 12px; margin-left: 5px; }
+        .notif-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; }
+        .notif-item:last-child { border: none; }
+        .notif-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        .terms-text-box { 
+            text-align: left; 
+            background: #fdfdfd; 
+            padding: 15px; 
+            border: 1px solid #eee; 
+            border-radius: 10px; 
+            font-size: 0.85rem; 
+            line-height: 1.4; 
+            color: #444;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .terms-text-box h4 { color: var(--primary); margin-top: 10px; border-bottom: 1px solid #eee; padding-bottom: 3px;}
+
+        /* STYLES FOR UPDATED ABOUT PAGE */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .about-card { background: #fff; padding: 2rem; border-radius: 25px; box-shadow: var(--shadow); border-top: 8px solid var(--primary); transition: 0.3s; text-align: left; }
+        .about-card:hover { transform: translateY(-5px); }
+        .about-card h3 { display: flex; align-items: center; gap: 12px; color: var(--primary); margin-bottom: 1rem; font-size: 1.3rem; }
+        .about-card p { color: var(--muted); white-space: pre-wrap; line-height: 1.8; }
+        .remark-banner { background: #fff5f5; border: 2px dashed var(--secondary); padding: 1.5rem; border-radius: 20px; margin-bottom: 2rem; display: flex; align-items: center; gap: 15px; }
+
+        /* Report Print Style */
+        .report-summary-box { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.9rem; white-space: pre-wrap; }
+    </style>
+</head>
+<body onload="goHome()">
+
+<div id="popModal" class="modal-overlay">
+    <div class="modal-box">
+        <span id="popIcon" class="modal-icon">✨</span>
+        <h2 id="popTitle">Notification</h2>
+        <div id="popContent">
+            <p id="popMsg" style="margin: 15px 0; color: var(--muted);"></p>
+        </div>
+        <div id="popButtons">
+            <button class="primary" onclick="closePop()">Close</button>
+        </div>
+    </div>
+</div>
+
+<header>
+    <h1 onclick="goHome()">🔧 RE-TECH Technology</h1>
+    <div class="menu">
+        <button onclick="goHome()">Home</button>
+        <button onclick="showSection('aboutPage'); renderAbout();">About</button>
+        <button onclick="showSection('accPage'); renderAcc();">Accessories</button>
+        <button onclick="showSection('trackPage'); renderTracker();">Track</button>
+        <button onclick="checkContactLogin()">Contact</button>
+        <button onclick="openProfile()">Account</button>
+        <button onclick="showCart()">🛒 Cart <span id="cartNotifCount" class="notif-badge" style="display:none">0</span></button>
+        <button onclick="showSection('staffLogin')">Staff Access <span id="staffNotifCount" class="notif-badge" style="display:none">0</span></button>
+    </div>
+</header>
+
+<section id="hero">
+    <div id="adContainer"><img id="adSlideImage" src=""><div id="adDots"></div></div>
+    <h2 style="margin: 3.5rem 0 2rem 0; text-align: center; font-size: 2.2rem; color: var(--text);">Select Your Brand</h2>
+    <div class="grid" id="homeBrandsGrid"></div>
+
+    <div class="workflow-section" style="border-top: 8px solid var(--accent-blue);">
+        <h2 style="color: var(--primary); font-size: 2rem;">About Our Mission</h2>
+        <p style="max-width: 1000px; margin: 1.5rem auto; font-size: 1.2rem; color: var(--text); font-weight: 500;">
+            Re-Tech Technology helps mobile technicians and businesses work faster and smarter using modern diagnostic tools. We provide the digital infrastructure to transform traditional repair shops into smart service centers.
+        </p>
+    </div>
+
+    <div class="workflow-section">
+        <h2 style="color: var(--secondary); margin-bottom: 2rem; font-size: 2rem;">Specialized Services</h2>
+        <div class="workflow-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+            <div class="special-card">
+                <div class="step-icon">🔧</div>
+                <h3>Mobile Diagnostics</h3>
+                <p>Advanced tools for testing Display, touch, speaker, mic, and battery health to ensure precise fault detection.</p>
+            </div>
+            <div class="special-card">
+                <div class="step-icon">🛠</div>
+                <h3>Repair Management</h3>
+                <p>Comprehensive tracking for Before & After repair inspection, IMEI records, and a live repair status dashboard.</p>
+            </div>
+            <div class="special-card">
+                <div class="step-icon">📱</div>
+                <h3>Software Excellence</h3>
+                <p>Developing lightweight web and Android applications tailored for the mobile repair industry.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="workflow-section" style="background: var(--text); color: white;">
+        <h2 style="color: var(--accent-yellow); font-size: 2rem; margin-bottom: 1rem;">How Our Service Works</h2>
+        <div class="workflow-grid">
+            <div class="step"><div class="step-icon">📅</div><h4 style="color:white">Book Repair</h4><p style="color:#bdc3c7">Schedule online</p></div>
+            <div class="step"><div class="step-icon">🚚</div><h4 style="color:white">Pickup</h4><p style="color:#bdc3c7">We collect it</p></div>
+            <div class="step"><div class="step-icon">🛠️</div><h4 style="color:white">Repair</h4><p style="color:#bdc3c7">Certified fix</p></div>
+            <div class="step"><div class="step-icon">📦</div><h4 style="color:white">Deliver</h4><p style="color:#bdc3c7">Get it back</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="aboutPage">
+    <div style="text-align: center; max-width: 900px; margin: 0 auto 3rem auto;">
+        <h2 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 10px;">Company Information</h2>
+        <p style="color: var(--muted); font-size: 1.1rem;">Your trusted partner in professional mobile solutions and repair excellence.</p>
+    </div>
+    <div id="aboutContent"></div>
+</section>
+
+<section id="accPage"><h2>Mobile Accessories</h2><div class="service-grid" id="accGrid" style="margin-top:1.5rem;"></div></section>
+
+<section id="contactPage">
+    <div class="form-card">
+        <h2>Contact Our Team</h2>
+        <div id="userChatDisplay" class="chat-container"></div>
+        <input id="cName" placeholder="Name" readonly><input id="cNum" placeholder="Phone" readonly><input id="cMail" placeholder="Email" readonly>
+        <textarea id="cMsg" rows="3" placeholder="Type your message here..."></textarea>
+        <button class="primary" onclick="submitContact()">Send Message</button>
+    </div>
+</section>
+
+<section id="trackPage"><h2>Track Your Repairs & Orders</h2><div id="trackerList" style="margin-top:1.5rem;"></div></section>
+
+<section id="cartPage">
+    <div class="form-card" style="max-width: 800px;">
+        <h2>Booking & Cart</h2><div id="cartItems"></div>
+        
+        <div style="background: #fff; padding: 15px; border-radius: 10px; border: 1px solid var(--border); margin-top:15px;">
+            <p style="font-weight: bold; margin-bottom: 5px;">Service Delivery Method</p>
+            <select id="pickupSelect" onchange="toggleAddressField()">
+                <option value="Home Pickup & Drop">🏠 Home Pickup & Drop</option>
+                <option value="Self Store Visit">📍 Self Store Visit / Drop</option>
+            </select>
+            <textarea id="orderAddr" placeholder="Enter Full Address for Pickup/Drop" style="margin-top:10px;"></textarea>
+            
+            <p style="font-weight: bold; margin-top: 15px; margin-bottom: 5px;">Problem Description / Remark</p>
+            <textarea id="orderRemark" placeholder="Describe the problem (e.g., Phone keeps restarting, Face ID not working, etc.)"></textarea>
+        </div>
+
+        <div style="background: #f1f2f6; padding: 15px; border-radius: 10px; margin: 15px 0;">
+            <p>Have a Coupon?</p>
+            <div style="display: flex; gap: 10px;">
+                <input id="couponInput" placeholder="Enter Code" style="margin-top:0;">
+                <button onclick="applyCoupon()" style="padding: 10px; background: var(--text); color: white; border: none; border-radius: 8px; cursor: pointer;">Apply</button>
+            </div>
+            <p id="couponMsg" style="font-size: 0.8rem; margin-top: 5px;"></p>
+        </div>
+        <div style="margin-top:20px; border-top:2px solid #eee; padding-top:15px;">
+            <h3 id="cartSum">Total: ₹0</h3>
+            <p id="discountInfo" style="color: var(--success); font-weight: bold;"></p>
+            <button class="primary" onclick="initiateOrder()">Place Order & Book Service</button>
+        </div>
+    </div>
+</section>
+
+<section id="staffLogin">
+    <div class="form-card">
+        <h2>Staff Login</h2>
+        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 20px;">Admin & Technician Portal</p>
+        <input id="adU" placeholder="Username">
+        <input id="adP" type="password" placeholder="Password">
+        <button class="primary" onclick="adminLogin()">Access Dashboard</button>
+    </div>
+</section>
+
+<section id="techDashboard">
+    <h2 style="display: flex; justify-content: space-between; align-items: center;">
+        Technician Dashboard
+        <button onclick="toggleTechNotifPanel()" style="background:none; border:none; cursor:pointer; font-size:1.5rem;">🔔 <span id="techDashNotifCount" class="notif-badge">0</span></button>
+    </h2>
+
+    <div id="techNotifPanel" class="admin-box" style="display:none; border-left-color: var(--tech-color); margin-top:1rem;">
+        <h4>Job Notifications</h4>
+        <div id="techNotifList"></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:2rem;">
+        <h4>Assigned Customer Bookings</h4>
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="techSearchInput" class="search-input" placeholder="Search orders..." onkeyup="renderTechOrders()">
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Contact</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="techOrderList"></tbody>
+            </table>
+        </div>
+    </div>
+    <button class="primary" style="background:#000;" onclick="location.reload()">Logout</button>
+</section>
+
+<section id="adminDashboard">
+    <h2 style="display: flex; justify-content: space-between; align-items: center;">
+        Admin Dashboard
+        <button onclick="toggleNotifPanel()" style="background:none; border:none; cursor:pointer; font-size:1.5rem;">🔔 <span id="dashNotifCount" class="notif-badge">0</span></button>
+    </h2>
+
+    <div id="adminNotifPanel" class="admin-box" style="display:none; border-left-color: var(--secondary); margin-top:1rem;">
+        <h4 style="margin-bottom:10px;">Live Alerts & Suggestions</h4>
+        <div id="notifList"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top:2rem;">
+        
+        <div class="admin-box" style="grid-column: 1 / -1; border-left-color: var(--accent-yellow);">
+            <h4>📊 Order Book & Sales Reports</h4>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <select id="reportPeriod" style="margin-top:0; width: auto;">
+                    <option value="today">Today's Report</option>
+                    <option value="all">Full History Report</option>
+                </select>
+                <button class="primary" style="margin-top:0; width: auto; padding: 0 20px;" onclick="generateAdminReport()">Show Report</button>
+            </div>
+            <div id="reportContainer" class="report-summary-box" style="display:none;"></div>
+        </div>
+
+        <div class="admin-box" style="grid-column: 1 / -1; border-left-color: var(--secondary);">
+            <h4>📩 Customer Contact Messages & Replies</h4>
+            <div style="overflow-x: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer Info</th>
+                            <th>Message Thread</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminMessageList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-box" style="grid-column: 1 / -1;">
+            <h4>All Customer Bookings (Services & Accessories)</h4>
+            
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="adminSearchInput" class="search-input" placeholder="Search by Order ID, Name, Phone, or Email..." onkeyup="renderAdminOrders()">
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order Details</th>
+                            <th>Customer Contact</th>
+                            <th>Items / Services Information</th>
+                            <th>Remark / Address</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOrderList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-box" style="grid-column: 1 / -1; border-left-color: var(--accent-green);">
+            <h4>Customer Directory (Login Info & History)</h4>
+            <div id="adminCustomerList" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                </div>
+        </div>
+
+        <div class="admin-box">
+            <h4>Home Ad Banner (6 Slots)</h4>
+            <div id="adManagerList" style="margin-top: 10px;"></div>
+        </div>
+        <div class="admin-box">
+            <h4>Edit Company Info</h4>
+            <textarea id="editTC" rows="2" placeholder="Terms & Conditions"></textarea>
+            <textarea id="editHow" rows="2" placeholder="How it works"></textarea>
+            <textarea id="editWar" rows="2" placeholder="Warranty Text"></textarea>
+            <textarea id="editRemark" rows="2" placeholder="Admin Remark (Special Announcement)"></textarea>
+            <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="editUnlimited" style="width:20px; margin:0;"> 
+                <label for="editUnlimited">Enable <b>Unlimited Warranty</b> Tag</label>
+            </div>
+            <button class="primary" onclick="saveAboutInfo()">Save Info Updates</button>
+        </div>
+        <div class="admin-box">
+            <h4>Add/Manage Repair Data</h4>
+            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">Note: Leave Price blank for "Price on Inspection".</p>
+            <input id="admB" placeholder="Brand Name"><input type="file" id="admBImg"><button class="primary" onclick="addBrand()">Add Brand</button>
+            <hr style="margin:10px 0;">
+            <select id="admBSel" onchange="updateAdmModels()"></select><input id="admM" placeholder="Model Name"><input type="file" id="admMImg"><button class="primary" onclick="addModel()">Add Model</button>
+            <hr style="margin:10px 0;">
+            <select id="admMSel"></select><input id="admS" placeholder="Service Name"><input id="admPriceInput" placeholder="Price (Optional)"><input type="file" id="admSImg"><button class="primary" onclick="addService()">Add Service</button>
+        </div>
+        <div class="admin-box">
+            <h4>Add Accessories</h4>
+            <input id="accN" placeholder="Accessory Name">
+            <input id="accP" placeholder="Accessory Price">
+            <input type="file" id="accImg">
+            <button class="primary" onclick="addAccessory()">Add Accessory</button>
+        </div>
+        <div class="admin-box">
+            <h4>Promotions & Coupons</h4>
+            <input id="coupCode" placeholder="Coupon Code"><input id="coupAmt" placeholder="Amount (₹)"><button class="primary" onclick="addCoupon()">Add Coupon</button>
+        </div>
+        <div class="admin-box">
+            <h4>Management Panel</h4>
+            <div id="deletePanel" style="max-height: 400px; overflow-y: auto; font-size: 12px; border:1px solid #eee; padding:5px;"></div>
+        </div>
+        
+        <div class="admin-box" style="border-left-color: var(--secondary);">
+            <h4>Manage Staff Accounts</h4>
+            <p style="font-size:0.8rem; margin-bottom:10px;">Admins have full access. Technicians can only view orders and notifications.</p>
+            <input id="newAdU" placeholder="Username">
+            <input id="newAdP" type="password" placeholder="Password">
+            <select id="newAdRole">
+                <option value="admin">Role: Admin</option>
+                <option value="tech">Role: Technician</option>
+            </select>
+            <button class="primary" onclick="addAdminAccount()">Create Staff Account</button>
+            <div id="adminAccountsList" style="margin-top: 15px; max-height: 200px; overflow-y: auto;"></div>
+        </div>
+
+    </div>
+    <button class="primary" style="background:#000;" onclick="location.reload()">Logout</button>
+</section>
+
+<section id="registerSection">
+    <div class="form-card">
+        <h2>Sign Up</h2>
+        <input id="rN" placeholder="Name"><input id="rE" placeholder="Email"><input id="rNum" placeholder="Phone"><input id="rP" type="password" placeholder="Password">
+        <button class="primary" onclick="register()">Create Account</button>
+        <p style="margin-top:10px; font-size:0.8rem; cursor:pointer;" onclick="showSection('loginSection')">Already have an account? Login</p>
+    </div>
+</section>
+
+<section id="loginSection">
+    <div class="form-card">
+        <h2>Login</h2>
+        <input id="lE" placeholder="Email"><input id="lP" type="password" placeholder="Password">
+        <button class="primary" onclick="login()">Login</button>
+        <div class="login-extras">
+            <a onclick="forgotPass()">Forgot Password?</a>
+            <a onclick="showSection('registerSection')">Create Account</a>
+        </div>
+    </div>
+</section>
+
+<section id="profileSection">
+    <div class="form-card">
+        <h2>Account Settings</h2>
+        <div class="account-details" id="profileDetails"></div>
+        
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
+        
+        <h3>Change Password</h3>
+        <input id="oldP" type="password" placeholder="Current Password">
+        <input id="newP" type="password" placeholder="New Password">
+        <input id="confP" type="password" placeholder="Confirm New Password">
+        <button class="primary" onclick="changePassword()">Update Password</button>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
+        
+        <h3>Other Options (ETC)</h3>
+        <div style="text-align: left; margin-top: 10px;">
+            <button class="primary" style="background: var(--accent-blue); margin-top: 5px;" onclick="showSection('trackPage'); renderTracker();">View My Repair History</button>
+            <button class="primary" style="background: var(--muted); margin-top: 5px;" onclick="pop('Privacy Policy', 'Your data is encrypted and stored locally for your security.', '🛡️')">Privacy Policy</button>
+            <button class="primary" style="background: var(--danger); margin-top: 5px;" onclick="logout()">Logout From Device</button>
+        </div>
+    </div>
+</section>
+
+<section id="modelSection"><h2 id="modelTitle"></h2><div class="grid" id="modelGrid"></div></section>
+<section id="serviceSection"><h2 id="serviceTitle"></h2><div class="service-grid" id="serviceGrid"></div></section>
+
+<footer>
+    <p>© 2026 Re-Tech Technology Solutions</p>
+    <p style="font-size: 0.7rem; opacity: 0.6; margin-top: 10px; max-width: 800px; margin-left: auto; margin-right: auto;">Disclaimer: All brand names, logos, and trademarks (including but not limited to Apple, Samsung, Google, etc.) are used for identification purposes only and are properties of their respective owners. Their use does not imply any affiliation with or endorsement by them.</p>
+</footer>
+
+<script>
+    let brands = JSON.parse(localStorage.getItem('brands') || '{}');
+    let services = JSON.parse(localStorage.getItem('services') || '[]');
+    let accessories = JSON.parse(localStorage.getItem('accessories') || '[]');
+    let coupons = JSON.parse(localStorage.getItem('coupons') || '[]');
+    let repairs = JSON.parse(localStorage.getItem('repairs') || '[]');
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    let messages = JSON.parse(localStorage.getItem('messages') || '[]'); 
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let ads = JSON.parse(localStorage.getItem('ads_6_slots') || '[null, null, null, null, null, null]');
+    let currentUser = JSON.parse(sessionStorage.getItem('user') || 'null');
+    let aboutInfo = JSON.parse(localStorage.getItem('aboutInfo') || `{"tc": "Terms and conditions apply.", "how": "Simple 4-step process.", "warranty": "90 Days standard.", "isUnlimited": false, "remark": ""}`);
+    
+    let adminUsers = JSON.parse(localStorage.getItem('adminUsers') || '[{"u":"admin", "p":"1234", "role":"admin"}]');
+
+    let activeDiscount = 0;
+    let currentAdIndex = 0;
+    let adInterval;
+
+    function pop(title, msg, icon='✅'){
+        document.getElementById('popTitle').innerText = title;
+        document.getElementById('popMsg').innerText = msg;
+        document.getElementById('popIcon').innerText = icon;
+        document.getElementById('popButtons').innerHTML = `<button class="primary" onclick="closePop()">Close</button>`;
+        document.getElementById('popModal').classList.add('active');
+    }
+    function closePop(){ document.getElementById('popModal').classList.remove('active'); }
+
+    function save(){
+        localStorage.setItem('brands', JSON.stringify(brands));
+        localStorage.setItem('services', JSON.stringify(services));
+        localStorage.setItem('accessories', JSON.stringify(accessories));
+        localStorage.setItem('coupons', JSON.stringify(coupons));
+        localStorage.setItem('repairs', JSON.stringify(repairs));
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('messages', JSON.stringify(messages));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem('aboutInfo', JSON.stringify(aboutInfo));
+        localStorage.setItem('ads_6_slots', JSON.stringify(ads));
+        localStorage.setItem('adminUsers', JSON.stringify(adminUsers));
+        updateGlobalNotifs();
+        updateCartNotif(); 
+    }
+
+    function showSection(id){ document.querySelectorAll('section').forEach(s=>s.style.display='none'); document.getElementById(id).style.display='block'; window.scrollTo(0,0); }
+    
+    function goHome(){ 
+        showSection('hero'); 
+        renderBrands(); 
+        startAdSlider(); 
+        updateGlobalNotifs();
+        updateCartNotif();
+    }
+    
+    function checkContactLogin() {
+        if(!currentUser) { pop("Access Denied", "Please login to contact our team.", "🔒"); showSection('loginSection'); } 
+        else { 
+            showSection('contactPage'); 
+            cName.value = currentUser.name;
+            cMail.value = currentUser.email;
+            cNum.value = currentUser.phone || "";
+            renderUserChat();
+        }
+    }
+
+    function submitContact() {
+        if(!cMsg.value) return pop("Error", "Please type a message.", "⚠️");
+        
+        messages.push({
+            name: currentUser.name,
+            email: currentUser.email,
+            phone: currentUser.phone || "",
+            msg: cMsg.value,
+            date: new Date().toLocaleString(),
+            type: 'user'
+        });
+        save();
+        cMsg.value = "";
+        renderUserChat();
+    }
+
+    function renderUserChat() {
+        const chatBox = document.getElementById('userChatDisplay');
+        let userMsgs = messages.filter(m => m.email === currentUser.email);
+        
+        let html = `<div class="chat-bubble auto-greet">🤖 Hello Sir/Mam, may I help you?</div>`;
+        
+        html += userMsgs.map(m => `
+            <div class="chat-bubble ${m.type === 'admin' ? 'bubble-admin' : 'bubble-user'}">
+                <small style="display:block; font-size:10px; opacity:0.6;">${m.type === 'admin' ? 'Support Team' : 'You'}</small>
+                ${m.msg}
+                <small style="display:block; font-size:9px; text-align:right;">${m.date.split(',')[1]}</small>
+            </div>
+        `).join('');
+        
+        chatBox.innerHTML = html;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function startAdSlider() {
+        clearInterval(adInterval);
+        let activeAds = ads.filter(a => a !== null);
+        if (activeAds.length === 0) {
+            adSlideImage.src = "https://via.placeholder.com/1400x600?text=Premium+Repair+Service";
+            adDots.innerHTML = "";
+            return;
+        }
+        const updateAd = () => {
+            if (currentAdIndex >= activeAds.length) currentAdIndex = 0;
+            adSlideImage.src = activeAds[currentAdIndex];
+            adDots.innerHTML = activeAds.map((_, i) => `<span class="${i === currentAdIndex ? 'active' : ''}" onclick="setAd(${i})"></span>`).join('');
+            currentAdIndex++;
+        };
+        updateAd();
+        adInterval = setInterval(updateAd, 4000);
+    }
+
+    function setAd(index) { currentAdIndex = index; let activeAds = ads.filter(a => a !== null); adSlideImage.src = activeAds[currentAdIndex]; startAdSlider(); }
+    
+    function renderAbout() { 
+        let unlimitedTag = aboutInfo.isUnlimited ? `<span class="badge-unlimited">UNLIMITED COVERAGE</span>` : "";
+        
+        let html = "";
+        
+        if (aboutInfo.remark) {
+            html += `
+            <div class="remark-banner">
+                <span style="font-size: 2rem;">📢</span>
+                <div>
+                    <h4 style="color: var(--secondary); margin-bottom: 2px;">Special Announcement</h4>
+                    <p style="font-weight: 600; color: var(--text);">${aboutInfo.remark}</p>
+                </div>
+            </div>`;
+        }
+
+        html += `
+        <div class="info-grid">
+            <div class="about-card">
+                <h3>📜 Terms & Conditions</h3>
+                <p>${aboutInfo.tc}</p>
+            </div>
+            <div class="about-card" style="border-top-color: var(--accent-blue);">
+                <h3>⚙️ How It Works</h3>
+                <p>${aboutInfo.how}</p>
+            </div>
+            <div class="about-card" style="border-top-color: var(--accent-green);">
+                <h3>🛡️ Warranty Information ${unlimitedTag}</h3>
+                <p>${aboutInfo.warranty}</p>
+            </div>
+        </div>
+        
+        <div class="workflow-section" style="margin-top: 3rem; background: linear-gradient(to right, #6c5ce7, #a29bfe); color: white;">
+            <h2 style="color: white; margin-bottom: 10px;">Quality Assurance</h2>
+            <p style="opacity: 0.9;">Every device repaired by Re-Tech goes through a 25-point quality check to ensure original performance levels. We use only high-grade certified components.</p>
+        </div>
+        `;
+        
+        aboutContent.innerHTML = html; 
+    }
+    
+    function saveAboutInfo() { 
+        aboutInfo.tc = editTC.value; 
+        aboutInfo.how = editHow.value; 
+        aboutInfo.warranty = editWar.value; 
+        aboutInfo.remark = editRemark.value;
+        aboutInfo.isUnlimited = editUnlimited.checked;
+        save(); pop("Success", "Company information updated!", "⚙️"); 
+    }
+    
+    function adminLogin(){ 
+        let found = adminUsers.find(a => a.u === adU.value && a.p === adP.value);
+        if(found) { 
+            if(found.role === 'tech') {
+                showSection('techDashboard');
+                renderTechOrders();
+                renderTechNotifs();
+            } else {
+                showSection('adminDashboard'); 
+                refreshAdminUI(); 
+            }
+        } else { 
+            pop("Failed", "Incorrect Staff Credentials", "❌"); 
+        } 
+    }
+
+    function addAdminAccount() {
+        if(!newAdU.value || !newAdP.value) return pop("Error", "Enter both user and pass", "⚠️");
+        adminUsers.push({u: newAdU.value, p: newAdP.value, role: newAdRole.value});
+        save();
+        newAdU.value = ""; newAdP.value = "";
+        refreshAdminUI();
+        pop("Staff Created", "New " + newAdRole.value + " added.", "🔑");
+    }
+
+    function renderAdminAccounts() {
+        adminAccountsList.innerHTML = adminUsers.map((a, i) => `
+            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #eee; font-size:0.85rem;">
+                <span>👤 ${a.u} (${a.role || 'admin'})</span>
+                ${i === 0 ? '<small>(Main)</small>' : `<button onclick="deleteAdmin(${i})" style="color:red; background:none; border:none; cursor:pointer;">Del</button>`}
+            </div>
+        `).join('');
+    }
+
+    function deleteAdmin(idx) {
+        if(confirm("Delete this staff account?")) { adminUsers.splice(idx, 1); save(); refreshAdminUI(); }
+    }
+
+    function refreshAdManager() {
+        adManagerList.innerHTML = ads.map((ad, i) => `<div class="ad-manager-item"><img src="${ad || 'https://via.placeholder.com/80x40'}" class="ad-preview-mini"><span>Slot ${i+1}</span><input type="file" id="adFile${i}" style="display:none" onchange="uploadAd(${i})"><button class="btn-upd" onclick="document.getElementById('adFile${i}').click()">Upload</button></div>`).join('');
+    }
+
+    function uploadAd(index) {
+        const file = document.getElementById(`adFile${index}`).files[0];
+        if (!file) return;
+        let r = new FileReader();
+        r.readAsDataURL(file);
+        r.onload = e => { ads[index] = e.target.result; save(); refreshAdManager(); pop("Banner Uploaded", "Ad slot "+(index+1)+" is now active.", "🖼️"); };
+    }
+
+    function addBrand(){ if(!admBImg.files[0]) return; let r = new FileReader(); r.readAsDataURL(admBImg.files[0]); r.onload = e => { brands[admB.value] = { img: e.target.result, models: [] }; save(); refreshAdminUI(); pop("Brand Added", admB.value + " is now in the list.", "📦"); }; }
+    function addModel(){ if(!admMImg.files[0]) return; let r = new FileReader(); let brand = admBSel.value; r.readAsDataURL(admMImg.files[0]); r.onload = e => { brands[brand].models.push({n: admM.value, img: e.target.result}); save(); refreshAdminUI(); pop("Model Added", admM.value + " added to "+brand, "📱"); }; }
+    
+    function addService(){ 
+        if(!admSImg.files[0]) return; 
+        let r = new FileReader(); 
+        let brand = admBSel.value; 
+        let model = admMSel.value; 
+        let price = admPriceInput.value || "Price on Inspection";
+        r.readAsDataURL(admSImg.files[0]); 
+        r.onload = e => { 
+            services.push({b:brand, m:model, n:admS.value, p:price, img: e.target.result}); 
+            save(); refreshAdminUI(); pop("Service Added", "New repair service added successfully!", "🔧"); 
+        }; 
+    }
+    
+    function addAccessory(){ 
+        if(!accImg.files[0]) return pop("Error", "Please select an image", "⚠️");
+        let r = new FileReader(); 
+        r.readAsDataURL(accImg.files[0]); 
+        r.onload = e => { 
+            accessories.push({n:accN.value, p:accP.value, img: e.target.result}); 
+            save(); 
+            pop("Accessory Added!", accN.value + " is now live.", "🎧");
+            accN.value = ""; accP.value = "";
+            refreshAdminUI(); 
+        }; 
+    }
+
+    function addCoupon(){
+        coupons.push({code: coupCode.value, amt: parseInt(coupAmt.value)});
+        save(); refreshAdminUI();
+        pop("Coupon Created", "Code: " + coupCode.value, "🎟️");
+    }
+
+    function applyCoupon(){
+        let found = coupons.find(c => c.code === couponInput.value);
+        if(found){
+            activeDiscount = found.amt;
+            couponMsg.innerHTML = "Coupon Applied! -₹" + activeDiscount;
+            couponMsg.style.color = "green";
+            showCart();
+            pop("Discount Applied!", "You saved ₹" + activeDiscount, "💰");
+        } else {
+            pop("Invalid Code", "Please check your coupon code.", "❌");
+            activeDiscount = 0;
+        }
+    }
+
+    function refreshAdminUI(){
+        editTC.value = aboutInfo.tc; 
+        editHow.value = aboutInfo.how; 
+        editWar.value = aboutInfo.warranty; 
+        editRemark.value = aboutInfo.remark || "";
+        editUnlimited.checked = aboutInfo.isUnlimited;
+        admBSel.innerHTML = Object.keys(brands).map(b=>`<option value="${b}">${b}</option>`).join('');
+        updateAdmModels();
+        refreshAdManager();
+        renderAdminOrders(); 
+        renderAdminCustomers(); 
+        renderAdminAccounts(); 
+        renderAdminMessages();
+        renderAdminNotifs();
+        
+        let h = "<b>Brands:</b><br>";
+        Object.keys(brands).forEach(b => h += `<div>${b} <button onclick="delete brands['${b}'];save();refreshAdminUI();">Del</button></div>`);
+        h += "<br><b>Accessories:</b><br>";
+        accessories.forEach((a, i) => h += `<div>${a.n} <button onclick="accessories.splice(${i},1);save();refreshAdminUI();">Del</button></div>`);
+        h += "<br><b>Services (Global):</b><br>";
+        services.forEach((s, i) => h += `<div style="font-size:10px">${s.m} - ${s.n} <button onclick="services.splice(${i},1);save();refreshAdminUI();">Del</button></div>`);
+        h += "<br><b>Coupons:</b><br>";
+        coupons.forEach((c, i) => h += `<div>${c.code} (${c.amt}) <button onclick="coupons.splice(${i},1);save();refreshAdminUI();">Del</button></div>`);
+        deletePanel.innerHTML = h;
+    }
+
+    function updateCartNotif() {
+        const cartBadge = document.getElementById('cartNotifCount');
+        if(!currentUser) { cartBadge.style.display = 'none'; return; }
+        let uItems = cart.filter(c => c.u === currentUser.email).length;
+        if(uItems > 0) {
+            cartBadge.innerText = uItems;
+            cartBadge.style.display = 'inline-block';
+        } else {
+            cartBadge.style.display = 'none';
+        }
+    }
+
+    function updateGlobalNotifs() {
+        let count = 0;
+        const today = new Date().toLocaleDateString();
+        
+        repairs.forEach(r => { 
+            if(r.date === today && r.status !== 'Completed' && r.status !== 'Cancelled') count++; 
+        });
+        
+        let uniqueUsers = [...new Set(messages.map(m => m.email))];
+        uniqueUsers.forEach(email => {
+            let thread = messages.filter(m => m.email === email);
+            if(thread.length > 0 && thread[thread.length-1].type === 'user') count++;
+        });
+
+        const badge = document.getElementById('staffNotifCount');
+        const dashBadge = document.getElementById('dashNotifCount');
+        const techDashBadge = document.getElementById('techDashNotifCount');
+
+        if(count > 0) {
+            badge.style.display = 'inline-block'; 
+            badge.innerText = count; 
+            if(dashBadge) dashBadge.innerText = count;
+            if(techDashBadge) techDashBadge.innerText = count;
+        } else {
+            badge.style.display = 'none'; 
+            if(dashBadge) dashBadge.innerText = '0';
+            if(techDashBadge) techDashBadge.innerText = '0';
+        }
+    }
+
+    function toggleNotifPanel() {
+        let p = document.getElementById('adminNotifPanel');
+        p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+        if(p.style.display === 'block') renderAdminNotifs();
+    }
+
+    function toggleTechNotifPanel() {
+        let p = document.getElementById('techNotifPanel');
+        p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+        if(p.style.display === 'block') renderTechNotifs();
+    }
+
+    function renderAdminNotifs() {
+        const list = document.getElementById('notifList');
+        const today = new Date().toLocaleDateString();
+        let html = "";
+        
+        repairs.filter(r => r.date === today && r.status !== 'Completed' && r.status !== 'Cancelled').forEach(r => {
+            html += `<div class="notif-item"><span class="notif-dot" style="background:var(--success)"></span> <b>New Booking:</b> Order #${r.orderId} placed today!</div>`;
+        });
+
+        repairs.forEach(r => {
+            let orderDate = new Date(r.date);
+            let diff = (new Date() - orderDate) / (1000 * 60 * 60 * 24);
+            if(diff > 3 && (r.status === 'Pending' || r.status === 'In Progress')) {
+                html += `<div class="notif-item"><span class="notif-dot" style="background:var(--danger)"></span> <b>Delayed:</b> Order #${r.orderId} is over 3 days old!</div>`;
+            }
+        });
+
+        let uniqueUsers = [...new Set(messages.map(m => m.email))];
+        uniqueUsers.forEach(email => {
+            let thread = messages.filter(m => m.email === email);
+            if(thread.length > 0 && thread[thread.length-1].type === 'user') {
+                html += `<div class="notif-item"><span class="notif-dot" style="background:var(--accent-blue)"></span> <b>Message:</b> New query from ${thread[thread.length-1].name}</div>`;
+            }
+        });
+        list.innerHTML = html || "<p style='padding:10px; opacity:0.6;'>No urgent notifications.</p>";
+    }
+
+    function renderTechNotifs() {
+        const list = document.getElementById('techNotifList');
+        const today = new Date().toLocaleDateString();
+        let html = "";
+        repairs.filter(r => r.date === today && r.status === 'Pending').forEach(r => {
+            html += `<div class="notif-item"><span class="notif-dot" style="background:var(--tech-color)"></span> <b>New Job:</b> Order #${r.orderId} requires attention.</div>`;
+        });
+        list.innerHTML = html || "<p style='padding:10px; opacity:0.6;'>No new jobs for today.</p>";
+    }
+
+    function renderAdminMessages() {
+        const list = document.getElementById('adminMessageList');
+        if(messages.length === 0) {
+            list.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px;">No messages yet.</td></tr>`;
+            return;
+        }
+        let uniqueUsers = [...new Set(messages.map(m => m.email))];
+        list.innerHTML = uniqueUsers.map((email) => {
+            const userThread = messages.filter(m => m.email === email);
+            const lastMsg = userThread[userThread.length - 1];
+            return `
+                <tr>
+                    <td><small>${lastMsg.date}</small></td>
+                    <td><b>${lastMsg.name}</b><br><small>📧 ${lastMsg.email}</small></td>
+                    <td style="max-width:300px; font-size:0.85rem;">
+                        <div style="height:60px; overflow-y:auto; border:1px solid #eee; padding:5px; background:#f9f9f9;">
+                            ${userThread.map(t => `[${t.type}] ${t.msg}`).join('<br>')}
+                        </div>
+                    </td>
+                    <td>
+                        <button onclick="adminReplyPrompt('${email}')" style="background:var(--accent-green); color:white; border:none; padding:5px 8px; border-radius:5px; cursor:pointer;">Reply</button>
+                        <button onclick="deleteThread('${email}')" style="background:var(--danger); color:white; border:none; padding:5px 8px; border-radius:5px; cursor:pointer;">Del</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function adminReplyPrompt(email) {
+        let reply = prompt("Enter your reply to the customer:");
+        if(reply) {
+            messages.push({ name: "Admin Support", email: email, msg: reply, date: new Date().toLocaleString(), type: 'admin' });
+            save(); renderAdminMessages();
+            pop("Reply Sent", "Customer will see this in their chat.", "✉️");
+        }
+    }
+
+    function deleteThread(email) {
+        if(confirm("Delete entire chat history for this user?")) {
+            messages = messages.filter(m => m.email !== email);
+            save(); renderAdminMessages();
+        }
+    }
+
+    function renderAdminOrders() {
+        const list = document.getElementById('adminOrderList');
+        const q = adminSearchInput.value.toLowerCase(); 
+        if (repairs.length === 0) {
+            list.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">No active bookings found.</td></tr>`;
+            return;
+        }
+        const filtered = repairs.filter(o => {
+            const userObj = users.find(u => u.email === o.user) || {};
+            const itemsMatch = o.fullDetails ? o.fullDetails.toLowerCase().includes(q) : false;
+            return (
+                (o.orderId && o.orderId.toLowerCase().includes(q)) ||
+                o.user.toLowerCase().includes(q) ||
+                (userObj.name && userObj.name.toLowerCase().includes(q)) ||
+                (userObj.phone && userObj.phone.includes(q)) ||
+                itemsMatch
+            );
+        });
+        list.innerHTML = filtered.map((order, index) => {
+            const userObj = users.find(u => u.email === order.user) || {};
+            const originalIndex = repairs.indexOf(order);
+            
+            let itemHtml = `<div style="text-align:left; font-size:11px;">`;
+            if(order.itemsData && order.itemsData.length > 0) {
+                order.itemsData.forEach(it => {
+                    itemHtml += `<b>Brand:</b> ${it.brand || 'N/A'}<br>`;
+                    itemHtml += `<b>Model:</b> ${it.model || 'N/A'}<br>`;
+                    itemHtml += `<b>Service:</b> ${it.name}<br>`;
+                    itemHtml += `<b>Base Price:</b> ${isNaN(it.price) ? it.price : '₹'+it.price}<br>`;
+                    itemHtml += `<hr style="margin:5px 0; border:0; border-top:1px solid #ddd;">`;
+                });
+            } else {
+                itemHtml += `<b>Item:</b> ${order.item}`;
+            }
+            itemHtml += `<b style="color:var(--success)">Coupon Discount: -₹${order.discount || 0}</b><br>`;
+            itemHtml += `<b>Final Total: ₹${order.total || 'N/A'}</b>`;
+            itemHtml += `</div>`;
+
+            return `
+                <tr>
+                    <td><span style="font-size:0.75rem; color:var(--primary); font-weight:bold;">#${order.orderId || 'N/A'}</span><br><small>${order.date || '---'}</small></td>
+                    <td><b>${userObj.name || 'User'}</b><br>
+                        <a href="tel:${userObj.phone}" style="color:var(--accent-blue); text-decoration:none; font-weight:bold;">📞 ${userObj.phone || 'No Phone'}</a><br>
+                        <small>${order.user}</small>
+                    </td>
+                    <td>${itemHtml}</td>
+                    <td style="font-size:0.8rem;"><b>Remark:</b> ${order.remark || 'N/A'}<br><b>Address:</b> ${order.addr || 'N/A'}</td>
+                    <td><span class="status-badge" style="background:${getStatusColor(order.status)}">${order.status}</span></td>
+                    <td>
+                        <select onchange="updateOrderStatus(${originalIndex}, this.value)" style="width:auto; margin:0; padding:5px; font-size:0.8rem;">
+                            <option value="Pending" ${order.status==='Pending'?'selected':''}>Pending</option>
+                            <option value="In Progress" ${order.status==='In Progress'?'selected':''}>In Progress</option>
+                            <option value="Completed" ${order.status==='Completed'?'selected':''}>Completed</option>
+                            <option value="Cancelled" ${order.status==='Cancelled'?'selected':''}>Cancelled</option>
+                        </select>
+                        <button onclick="deleteOrder(${originalIndex})" style="background:var(--danger); color:white; border:none; padding:5px 8px; border-radius:5px; cursor:pointer;">Del</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderTechOrders() {
+        const list = document.getElementById('techOrderList');
+        const q = techSearchInput.value.toLowerCase();
+        const filtered = repairs.filter(o => o.orderId.toLowerCase().includes(q) || o.user.toLowerCase().includes(q));
+        
+        list.innerHTML = filtered.map((o) => {
+            const userObj = users.find(u => u.email === o.user) || {};
+            const originalIdx = repairs.indexOf(o);
+            return `
+                <tr>
+                    <td>#${o.orderId}</td>
+                    <td>${userObj.name}<br><small>${userObj.phone}</small></td>
+                    <td style="font-size:11px;">${o.item}<br><b>Addr:</b> ${o.addr}</td>
+                    <td><span class="status-badge" style="background:${getStatusColor(o.status)}">${o.status}</span></td>
+                    <td>
+                        <select onchange="updateOrderStatus(${originalIdx}, this.value); renderTechOrders();" style="width:auto; padding:4px; font-size:11px;">
+                            <option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option>
+                            <option value="In Progress" ${o.status==='In Progress'?'selected':''}>In Progress</option>
+                            <option value="Completed" ${o.status==='Completed'?'selected':''}>Completed</option>
+                        </select>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function generateAdminReport() {
+        const period = document.getElementById('reportPeriod').value;
+        const today = new Date().toLocaleDateString();
+        
+        let filtered = (period === 'today') ? repairs.filter(r => r.date === today) : repairs;
+        
+        if (filtered.length === 0) {
+            document.getElementById('reportContainer').style.display = 'block';
+            document.getElementById('reportContainer').innerHTML = "No order data found for the selected period.";
+            return;
+        }
+
+        let summary = {
+            total: filtered.length,
+            pending: filtered.filter(f => f.status === 'Pending').length,
+            inProgress: filtered.filter(f => f.status === 'In Progress').length,
+            completed: filtered.filter(f => f.status === 'Completed').length,
+            cancelled: filtered.filter(f => f.status === 'Cancelled').length,
+        };
+
+        let reportText = `--- RE-TECH ORDER BOOK REPORT (${period.toUpperCase()}) ---\n`;
+        reportText += `Date Generated: ${new Date().toLocaleString()}\n`;
+        reportText += `--------------------------------------------\n`;
+        reportText += `Total Bookings: ${summary.total}\n`;
+        reportText += `Pending:        ${summary.pending}\n`;
+        reportText += `In Progress:    ${summary.inProgress}\n`;
+        reportText += `Completed:      ${summary.completed}\n`;
+        reportText += `Cancelled:      ${summary.cancelled}\n`;
+        reportText += `--------------------------------------------\n`;
+        reportText += `ID         | CUSTOMER           | STATUS      \n`;
+        
+        filtered.forEach(o => {
+            const user = users.find(u => u.email === o.user) || {name: 'Unknown'};
+            reportText += `${(o.orderId || '---').padEnd(10)} | ${user.name.substring(0, 18).padEnd(18)} | ${o.status}\n`;
+        });
+
+        const reportBox = document.getElementById('reportContainer');
+        reportBox.style.display = 'block';
+        reportBox.innerHTML = reportText + `\n[Report Auto-Generated by System]`;
+        pop("Report Generated", "Scroll down to view the order summary.", "📊");
+    }
+
+    function renderAdminCustomers() {
+        const custBox = document.getElementById('adminCustomerList');
+        if(users.length === 0) {
+            custBox.innerHTML = "<p>No registered customers yet.</p>";
+            return;
+        }
+        custBox.innerHTML = users.map((u, idx) => {
+            const userOrders = repairs.filter(r => r.user === u.email);
+            const historyHtml = userOrders.length > 0 
+                ? userOrders.map(o => `<span class="order-pill">#${o.orderId || '?'} - ${o.status}</span>`).join('')
+                : "<small>No history</small>";
+            return `
+                <div class="customer-card">
+                    <h5>${u.name} <button onclick="deleteUser(${idx})" style="float:right; background:none; border:none; color:red; cursor:pointer;">🗑️</button></h5>
+                    <p style="font-size:0.8rem; margin:2px 0;">📧 <b>Email:</b> ${u.email}</p>
+                    <p style="font-size:0.8rem; margin:2px 0;">🔑 <b>Pass:</b> ${u.pass}</p>
+                    <p style="font-size:0.8rem; margin:2px 0;">📞 <b>Phone:</b> ${u.phone || 'N/A'}</p>
+                    <hr style="margin:8px 0; border:0; border-top:1px solid #ddd;">
+                    <p style="font-size:0.75rem;"><b>Order History:</b></p>
+                    <div style="margin-top:5px;">${historyHtml}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function deleteUser(idx) {
+        if(confirm("Delete this user and their data?")) { users.splice(idx, 1); save(); refreshAdminUI(); }
+    }
+
+    function getStatusColor(s) {
+        if(s==='Pending') return '#f1c40f';
+        if(s==='In Progress') return '#3498db';
+        if(s==='Completed') return '#2ecc71';
+        return '#e74c3c';
+    }
+
+    function updateOrderStatus(idx, s) {
+        repairs[idx].status = s;
+        save();
+        updateGlobalNotifs();
+        pop("Status Updated", "Order status changed to " + s, "📝");
+    }
+
+    function deleteOrder(idx) {
+        if(confirm("Permanently delete this order record?")) { repairs.splice(idx, 1); save(); refreshAdminUI(); }
+    }
+
+    function updateAdmModels(){ let b=admBSel.value; if(b && brands[b]) admMSel.innerHTML = brands[b].models.map(m=>`<option value="${m.n}">${m.n}</option>`).join(''); }
+    function renderBrands(){ homeBrandsGrid.innerHTML = Object.keys(brands).map(b => `<div class="card" onclick="openBrand('${b}')"><img src="${brands[b].img}"><h4>${b}</h4></div>`).join(''); }
+    
+    function openBrand(b){ 
+        showSection('modelSection'); 
+        modelTitle.innerText = b; 
+        modelGrid.innerHTML = brands[b].models.map(m => `<div class="card" onclick="openServices('${b}','${m.n}')"><img src="${m.img}"><h4>${m.n}</h4></div>`).join(''); 
+    }
+
+    function openServices(b, m){
+        showSection('serviceSection'); serviceTitle.innerText = m;
+        let sList = services.filter(s=>s.b===b && s.m===m);
+        
+        const defaultSpecialized = [
+            {n: "Face ID / Touch ID Repair", p: "Price on Inspection", img: "https://cdn-icons-png.flaticon.com/512/3665/3665922.png"},
+            {n: "Motherboard Inspection", p: "Price on Inspection", img: "https://cdn-icons-png.flaticon.com/512/3474/3474360.png"},
+            {n: "Network / WiFi / Bluetooth Problem", p: "Price on Inspection", img: "https://cdn-icons-png.flaticon.com/512/9639/9639641.png"},
+            {n: "Restart / Switch Off Problem", p: "Price on Inspection", img: "https://cdn-icons-png.flaticon.com/512/3665/3665949.png"},
+            {n: "Charging IC / Power IC Repair", p: "Price on Inspection", img: "https://cdn-icons-png.flaticon.com/512/10043/10043621.png"}
+        ];
+
+        let html = sList.map(s => `<div class="service-card"><img src="${s.img}"><div class="service-info"><h3>${s.n}</h3><p>${isNaN(s.p) ? s.p : '₹'+s.p}</p><button class="primary" onclick="addToCart('${s.n}', '${s.p}', '${b}', '${m}')">Add to Cart</button></div></div>`).join('');
+        html += `<div style="grid-column:1/-1; margin-top:20px;"><hr><h3>Specialized & Motherboard Repairs</h3></div>`;
+        html += defaultSpecialized.map(s => `<div class="service-card"><img src="${s.img}"><div class="service-info"><h3>${s.n}</h3><p>${s.p}</p><button class="primary" onclick="addToCart('${s.n}', 'Price on Inspection', '${b}', '${m}')">Book Inspection</button></div></div>`).join('');
+        serviceGrid.innerHTML = html;
+    }
+
+    function renderAcc(){ accGrid.innerHTML = accessories.map(a => `<div class="service-card"><img src="${a.img}"><div class="service-info"><h3>${a.n}</h3><p>₹${a.p}</p><button class="primary" onclick="addToCart('${a.n}', ${a.p}, 'Accessory', 'N/A')">Add to Cart</button></div></div>`).join(''); }
+    
+    function addToCart(n, p, b, m){ 
+        if(!currentUser) return showSection('loginSection'); 
+        cart.push({id: Date.now(), n:n, p:p, b:b, m:m, u:currentUser.email}); 
+        save(); 
+        pop("Added to Cart", n + " added. Open cart to complete booking.", "🛒");
+    }
+    
+    function showCart(){
+        if(!currentUser) return showSection('loginSection');
+        showSection('cartPage'); 
+        let uItems = cart.filter(c=>c.u===currentUser?.email);
+        cartItems.innerHTML = uItems.map((i, idx)=>`<div class="cart-row"><span>${i.n} (${i.b} ${i.m}) - ${isNaN(i.p) ? i.p : '₹'+i.p}</span><button class="btn-remove-cart" onclick="removeCartItem(${idx})">Remove</button></div>`).join('');
+        
+        let subtotal = uItems.reduce((a,b)=>a + (isNaN(b.p) ? 0 : parseInt(b.p)), 0);
+        let final = subtotal - activeDiscount;
+        cartSum.innerHTML = "Total: ₹" + (final < 0 ? 0 : final);
+        if(activeDiscount > 0) discountInfo.innerHTML = "Discount Applied: -₹" + activeDiscount;
+        toggleAddressField();
+    }
+
+    function removeCartItem(idx){
+        let uMail = currentUser.email;
+        let userCartItems = cart.filter(c => c.u === uMail);
+        let itemToRemove = userCartItems[idx];
+        let globalIdx = cart.indexOf(itemToRemove);
+        if(globalIdx > -1) cart.splice(globalIdx, 1);
+        save(); showCart();
+    }
+
+    function toggleAddressField() {
+        if(pickupSelect.value === 'Self Store Visit') orderAddr.style.display = 'none';
+        else orderAddr.style.display = 'block';
+    }
+
+    function initiateOrder() {
+        let uItems = cart.filter(c => c.u === currentUser.email);
+        if(uItems.length === 0) return pop("Cart Empty", "Add items before booking", "⚠️");
+        let method = pickupSelect.value;
+        let address = (method === 'Self Store Visit') ? 'N/A - Store Visit' : orderAddr.value;
+        if(method !== 'Self Store Visit' && address.length < 10) return pop("Address Needed", "Please enter a valid pickup address.", "📍");
+
+        document.getElementById('popTitle').innerText = "SERVICE TERMS & CONDITIONS";
+        document.getElementById('popIcon').innerText = "📋";
+        document.getElementById('popMsg').innerHTML = `
+            <div class="terms-text-box">
+                <p><b>PROFESSIONAL REPAIR & REFURBISHMENT</b></p>
+                <h4>1. Data Backup Responsibility</h4>
+                <p>Customers are required to perform a complete backup of all personal data before submitting their device for repair. The service center will not be responsible for any loss of data.</p>
+                <h4>2. Risk of Device Failure</h4>
+                <p>Existing motherboard faults or short circuits may cause devices to become non-functional during repair. The center is not responsible for pre-existing conditions.</p>
+                <h4>3. Water / Liquid Damage</h4>
+                <p>Hidden corrosion may cause devices to stop functioning during inspection. We are not responsible for post-opening failures of liquid-damaged units.</p>
+                <h4>4. Physical / Drop Damage</h4>
+                <p>Weakened internal components due to drops may fail during disassembly. We are not responsible for additional issues from such damage.</p>
+                <h4>5. Repair Timeframe</h4>
+                <p>Timelines are estimates based on part availability and testing requirements.</p>
+                <h4>6. Additional Issues</h4>
+                <p>Customer will be informed of any newly discovered faults before further work is done.</p>
+                <h4>7. Unclaimed Devices</h4>
+                <p>Repaired devices must be collected within <b>30 days</b> or the center will not be responsible for storage or loss.</p>
+                <hr style="margin:10px 0;">
+                <p><b>CUSTOMER DECLARATION:</b> By clicking agree, I confirm that I have read and understood the above Terms & Conditions.</p>
+            </div>
+        `;
+        document.getElementById('popButtons').innerHTML = `
+            <button class="primary" style="background:var(--success)" onclick="placeOrder()">Agree & Confirm Order</button>
+            <button class="primary" style="background:var(--muted); margin-top:5px;" onclick="closePop()">Cancel</button>
+        `;
+        document.getElementById('popModal').classList.add('active');
+    }
+
+    function placeOrder(){ 
+        let uItems = cart.filter(c => c.u === currentUser.email);
+        let method = pickupSelect.value;
+        let address = (method === 'Self Store Visit') ? 'N/A - Store Visit' : orderAddr.value;
+        let remark = orderRemark.value;
+        
+        let itemsMetadata = uItems.map(i => ({
+            name: i.n,
+            price: i.p,
+            brand: i.b,
+            model: i.m
+        }));
+        
+        let itemNamesSummary = uItems.map(i => i.n).join(', ');
+        let orderID = "RT-" + Date.now().toString().slice(-6);
+        
+        let subtotal = uItems.reduce((a,b)=>a + (isNaN(b.p) ? 0 : parseInt(b.p)), 0);
+        let finalTotal = subtotal - activeDiscount;
+
+        repairs.push({ 
+            orderId: orderID, 
+            user: currentUser.email, 
+            item: itemNamesSummary, 
+            itemsData: itemsMetadata, 
+            status: 'Pending', 
+            method: method, 
+            addr: address, 
+            remark: remark,
+            discount: activeDiscount,
+            total: (finalTotal < 0 ? 0 : finalTotal),
+            date: new Date().toLocaleDateString(),
+            fullDetails: JSON.stringify(itemsMetadata)
+        }); 
+
+        cart = cart.filter(c => c.u !== currentUser.email); 
+        activeDiscount = 0; 
+        orderRemark.value = "";
+        save(); 
+        closePop();
+        pop("Booking Confirmed!", "Order #" + orderID + " has been placed successfully.", "✅"); 
+        showSection('trackPage');
+        renderTracker();
+    }
+
+    function renderTracker(){ 
+        if(!currentUser) return showSection('loginSection'); 
+        let my = repairs.filter(r=>r.user === currentUser?.email); 
+        trackerList.innerHTML = my.length > 0 ? my.map(r=>`<div class="admin-box">
+                <span style="font-size:0.7rem; color:var(--primary); font-weight:bold;">ID: #${r.orderId || 'N/A'}</span><br>
+                <b>${r.item}</b><br>
+                <small><b>Remark:</b> ${r.remark || 'No remark'}</small><br>
+                <small>${r.method} | ${r.date}</small>
+                <span style="background:${getStatusColor(r.status)}; color:white; padding:4px 8px; border-radius:10px; font-size:0.7rem; float:right;">${r.status}</span>
+            </div>`).join('') : "<p style='text-align:center;'>No repair history found.</p>"; 
+    }
+    
+    function register(){ 
+        if(!rN.value || !rE.value || !rP.value) return pop("Error", "Please fill all fields", "⚠️");
+        users.push({name:rN.value, email:rE.value, phone:rNum.value, pass:rP.value}); 
+        save(); showSection('loginSection'); 
+        pop("Account Created", "Please login to book services.", "👤"); 
+    }
+    
+    function login(){ 
+        let u=users.find(x=>x.email===lE.value && x.pass===lP.value); 
+        if(u){ currentUser=u; sessionStorage.setItem('user', JSON.stringify(u)); pop("Welcome Back", "Logged in as " + u.name, "👋"); goHome(); } 
+        else { pop("Failed", "Invalid email or password", "❌"); } 
+    }
+
+    function openProfile(){ 
+        if(currentUser) {
+            showSection('profileSection');
+            profileDetails.innerHTML = `<p><b>Name:</b> ${currentUser.name}</p><p><b>Email:</b> ${currentUser.email}</p><p><b>Phone:</b> ${currentUser.phone || 'Not Provided'}</p>`;
+        } else { showSection('loginSection'); } 
+    }
+
+    function changePassword() {
+        if(!oldP.value || !newP.value || !confP.value) return pop("Error", "Fill all password fields", "⚠️");
+        if(oldP.value !== currentUser.pass) return pop("Error", "Incorrect current password", "❌");
+        if(newP.value !== confP.value) return pop("Error", "New passwords do not match", "❌");
+        let userIdx = users.findIndex(u => u.email === currentUser.email);
+        users[userIdx].pass = newP.value; currentUser.pass = newP.value;
+        sessionStorage.setItem('user', JSON.stringify(currentUser)); save();
+        oldP.value = ""; newP.value = ""; confP.value = "";
+        pop("Success", "Password updated successfully!", "🔑");
+    }
+
+    function logout(){ currentUser = null; sessionStorage.removeItem('user'); pop("Logged Out", "See you again!", "👋"); goHome(); }
+
+    function forgotPass(){
+        let mail = prompt("Enter your registered email:");
+        let found = users.find(u => u.email === mail);
+        if(found) pop("Password Hint", "Your password is: " + found.pass, "🔑");
+        else pop("Not Found", "Email not registered.", "⚠️");
+    }
+</script>
+</body>
+</html>
